@@ -1,0 +1,8 @@
+*.env
+bin/
+*.json
+test.go
+*.env
+tmp/
+.github
+coverage.out

@@ -1,0 +1,41 @@
+services:
+  rabbitmq:
+    restart: unless-stopped
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin
+    networks:
+      - compose-network
+  mongodb:
+    restart: unless-stopped
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin
+    networks:
+      - compose-network
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: always
+    ports:
+      - "8080:8080"
+    depends_on:
+      - rabbitmq
+      - mongodb
+    networks:
+      - compose-network
+    environment:
+      SERVICE_PORT: 8080
+      SERVICE_MONGO_URI: mongodb://admin:admin@mongodb:27017
+      SERVICE_RABBIT_MQURI: amqp://admin:admin@rabbitmq:5672/
+networks:
+  compose-network:
+    driver: bridge
